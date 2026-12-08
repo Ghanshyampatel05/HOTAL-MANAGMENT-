@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} &middot; Hotel Tulsi HMS</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<div class="shell">
+
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <span class="brand-mark">HT</span>
+      <span class="brand-text">
+        <strong>Hotel Tulsi</strong>
+        <small>Management System</small>
+      </span>
+    </a>
+
+    <nav class="nav">
+      <a class="nav-link {{ 'active' if active == 'dashboard' }}" href="{{ url_for('dashboard') }}">
+        <span class="nav-ico">&#9633;</span> Dashboard
+      </a>
+      <a class="nav-link {{ 'active' if active == 'bookings' }}" href="{{ url_for('bookings') }}">
+        <span class="nav-ico">&#9776;</span> Bookings
+        {% if nav_enquiries %}<span class="nav-count">{{ nav_enquiries }}</span>{% endif %}
+      </a>
+      <a class="nav-link {{ 'active' if active == 'rooms' }}" href="{{ url_for('rooms') }}">
+        <span class="nav-ico">&#8962;</span> Rooms
+      </a>
+      <a class="nav-link {{ 'active' if active == 'reports' }}" href="{{ url_for('reports') }}">
+        <span class="nav-ico">&#9783;</span> Reports
+      </a>
+      <a class="nav-link" href="{{ url_for('home') }}" target="_blank">
+        <span class="nav-ico">&#8599;</span> Public website
+      </a>
+    </nav>
+
+    <div class="side-card">
+      <div class="side-label">Signed in as</div>
+      <div class="side-name">{{ session.full_name }}</div>
+      <div class="side-role">{{ session.role|capitalize }} &middot; Front desk</div>
+    </div>
+
+    <a class="side-logout" href="{{ url_for('logout') }}">Sign out</a>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+        <p class="subheading">{% block subheading %}{% endblock %}</p>
+      </div>
+      <div class="top-actions">
+        {% block actions %}{% endblock %}
+        <a class="btn btn-ghost" href="{{ url_for('home') }}" target="_blank">View site</a>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

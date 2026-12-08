@@ -1,0 +1,88 @@
+{% extends "admin_base.html" %}
+{% block title %}Bill #{{ b.id }}{% endblock %}
+{% block heading %}Invoice{% endblock %}
+{% block subheading %}Booking #{{ b.id }} &middot; {{ b.guest_name }} &middot; room {{ b.room_no }}{% endblock %}
+
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('booking_detail', bid=b.id) }}">&larr; Booking</a>
+  <button class="btn" type="button" onclick="window.print()">Print bill</button>
+{% endblock %}
+
+{% block content %}
+<div class="bill-sheet">
+  <div class="bill-head">
+    <div>
+      <h2 class="bill-hotel">{{ hotel.name }}</h2>
+      <div class="t-muted">{{ hotel.tagline }}</div>
+      <div class="t-muted" style="margin-top:6px">{{ hotel.address }}</div>
+      <div class="t-muted">{{ hotel.phone }} &middot; {{ hotel.email }}</div>
+      <div class="t-muted" style="margin-top:4px">GSTIN: {{ hotel.gstin }}</div>
+    </div>
+    <div class="bill-meta">
+      <strong>TAX INVOICE</strong>
+      INV-{{ '%04d'|format(b.id) }}-{{ b.check_out.strftime('%Y') }}<br>
+      Booking #{{ b.id }}<br>
+      Date: {{ b.check_out|nice_date }}
+    </div>
+  </div>
+
+  <div class="bill-parties">
+    <div>
+      <h3>Billed to</h3>
+      <div class="t-strong">{{ b.guest_name }}</div>
+      <div>{{ b.guest_phone }}</div>
+      {% if b.guest_email %}<div>{{ b.guest_email }}</div>{% endif %}
+      {% if b.guest_address %}<div>{{ b.guest_address }}</div>{% endif %}
+    </div>
+    <div>
+      <h3>Stay details</h3>
+      <div>Room {{ b.room_no }} &middot; {{ b.room_type }}</div>
+      <div>{{ b.check_in|nice_date }} &rarr; {{ b.check_out|nice_date }}</div>
+      <div>{{ bill.nights }} night{{ 's' if bill.nights != 1 }} &middot; {{ b.adults }} adult(s)</div>
+    </div>
+  </div>
+
+  <table class="bill-table">
+    <thead>
+      <tr><th>Description</th><th class="amt" style="width:110px">Rate</th><th class="amt" style="width:70px">Qty</th><th class="amt" style="width:130px">Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Room charges &mdash; {{ b.room_type }}</td>
+        <td class="amt">&#8377;{{ bill.rate|money }}</td>
+        <td class="amt">{{ bill.nights }}</td>
+        <td class="amt">&#8377;{{ bill.room_total|money }}</td>
+      </tr>
+      {% if bill.extra > 0 %}
+        <tr>
+          <td>Extra charges (restaurant / laundry / other)</td>
+          <td class="amt">&mdash;</td>
+          <td class="amt">1</td>
+          <td class="amt">&#8377;{{ bill.extra|money }}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+
+  <div class="bill-totals">
+    <div class="row"><span>Subtotal</span><span>&#8377;{{ bill.subtotal|money }}</span></div>
+    <div class="row"><span>GST @ {{ bill.gst_rate }}%</span><span>&#8377;{{ bill.gst|money }}</span></div>
+    <div class="row grand"><span>Total payable</span><span>&#8377;{{ bill.total|money }}</span></div>
+  </div>
+
+  <div style="margin-top:18px">
+    {% if payments %}
+      {% set last = payments[0] %}
+      <div class="bill-paid">PAID</div>
+      <div class="t-muted" style="margin-top:6px">
+        Received &#8377;{{ last.amount|money }} by {{ last.method }} on {{ last.paid_at.strftime('%d %b %Y, %H:%M') }}.
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="bill-foot">
+    <span>Thank you for staying at {{ hotel.name }}. We hope to see you again!</span>
+    <span>Computer-generated invoice.</span>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "admin_base.html" %}
+{% block title %}Booking #{{ b.id }}{% endblock %}
+{% block heading %}Booking #{{ b.id }}{% endblock %}
+{% block subheading %}{{ b.guest_name }} &middot; {{ b.room_type }} &middot; {{ b.check_in|nice_date }} to {{ b.check_out|nice_date }}{% endblock %}
+
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('bookings') }}">&larr; All bookings</a>
+{% endblock %}
+
+{% block content %}
+<div class="detail-grid">
+
+  <div>
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Guest &amp; stay</h2></div>
+        <span class="badge badge-{{ b.status|lower|replace('-', '') }}">{{ b.status }}</span>
+      </div>
+      <div class="card-body">
+        <dl class="dl">
+          <div class="dl-row"><dt>Guest</dt><dd class="t-strong">{{ b.guest_name }}</dd></div>
+          <div class="dl-row"><dt>Phone</dt><dd>{{ b.guest_phone }}</dd></div>
+          <div class="dl-row"><dt>Email</dt><dd>{{ b.guest_email or '-' }}</dd></div>
+          <div class="dl-row"><dt>Address</dt><dd>{{ b.guest_address or '-' }}</dd></div>
+          <div class="dl-row"><dt>ID proof</dt><dd>{{ b.guest_id_proof or '-' }}</dd></div>
+          <div class="dl-row"><dt>Room</dt><dd>{{ b.room_no }} &middot; {{ b.room_type }} (floor {{ b.floor }})</dd></div>
+          <div class="dl-row"><dt>Tariff</dt><dd>&#8377;{{ bill.rate|money }} per night</dd></div>
+          <div class="dl-row"><dt>Stay</dt><dd>{{ b.check_in|nice_date }} &rarr; {{ b.check_out|nice_date }} ({{ bill.nights }} nights)</dd></div>
+          <div class="dl-row"><dt>Guests</dt><dd>{{ b.adults }} adult(s)</dd></div>
+          {% if b.notes %}<div class="dl-row"><dt>Note</dt><dd>{{ b.notes }}</dd></div>{% endif %}
+        </dl>
+
+        <h3 style="font-size:15px;margin:22px 0 4px">Status timeline</h3>
+        {% set order = ['Enquiry', 'Confirmed', 'Checked-in', 'Checked-out'] %}
+        {% set current = order.index(b.status) if b.status in order else -1 %}
+        <ul class="timeline">
+          {% for step in order %}
+            <li>
+              <span class="dot {{ 'now' if loop.index0 == current else ('on' if loop.index0 < current else '') }}"></span>
+              <span>{{ step }}</span>
+            </li>
+          {% endfor %}
+          {% if b.status == 'Cancelled' %}
+            <li><span class="dot" style="background:#a8483c"></span><span>Cancelled</span></li>
+          {% endif %}
+        </ul>
+      </div>
+    </section>
+
+    {% if payments %}
+      <section class="card" style="margin-top:18px">
+        <div class="card-head"><div><h2>Payments</h2></div></div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Date</th><th>Method</th><th class="t-right">Amount</th></tr></thead>
+            <tbody>
+              {% for p in payments %}
+                <tr>
+                  <td>{{ p.paid_at.strftime('%d %b %Y, %H:%M') }}</td>
+                  <td>{{ p.method }}</td>
+                  <td class="t-right t-mono">&#8377;{{ p.amount|money }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <div>
+    <section class="card">
+      <div class="card-head"><div><h2>Bill preview</h2></div></div>
+      <div class="card-body">
+        <div class="money-box">
+          <div class="money-row"><span>Room charge ({{ bill.nights }} &times; &#8377;{{ bill.rate|money }})</span><span>&#8377;{{ bill.room_total|money }}</span></div>
+          <div class="money-row"><span>Extra charges</span><span>&#8377;{{ bill.extra|money }}</span></div>
+          <div class="money-row"><span>GST ({{ bill.gst_rate }}%)</span><span>&#8377;{{ bill.gst|money }}</span></div>
+          <div class="money-total"><span>Total</span><span>&#8377;{{ bill.total|money }}</span></div>
+        </div>
+
+        <div class="actions-row">
+          {% if b.status == 'Enquiry' %}
+            <form method="post" action="{{ url_for('confirm_booking', bid=b.id) }}">
+              <button class="btn" type="submit">Confirm booking</button>
+            </form>
+            <form method="post" action="{{ url_for('cancel_booking', bid=b.id) }}"
+                  onsubmit="return confirm('Cancel this booking?');">
+              <button class="btn btn-danger" type="submit">Cancel</button>
+            </form>
+          {% elif b.status == 'Confirmed' %}
+            <form method="post" action="{{ url_for('cancel_booking', bid=b.id) }}"
+                  onsubmit="return confirm('Cancel this booking?');">
+              <button class="btn btn-danger" type="submit">Cancel booking</button>
+            </form>
+          {% elif b.status == 'Checked-out' %}
+            <a class="btn" href="{{ url_for('bill', bid=b.id) }}">Open bill</a>
+          {% endif %}
+        </div>
+
+        {% if b.status == 'Confirmed' %}
+          <h3 style="font-size:15px;margin:22px 0 10px">Check in guest</h3>
+          <form method="post" action="{{ url_for('checkin', bid=b.id) }}">
+            <div class="form-grid">
+              <div class="field">
+                <label for="id_proof">ID proof</label>
+                <input id="id_proof" name="id_proof" type="text"
+                       value="{{ b.guest_id_proof or '' }}" placeholder="Aadhaar / Licence / Passport">
+              </div>
+              <div class="field">
+                <label for="address">Address</label>
+                <input id="address" name="address" type="text"
+                       value="{{ b.guest_address or '' }}" placeholder="City, state">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit">Check in to room {{ b.room_no }}</button>
+            </div>
+          </form>
+        {% elif b.status == 'Checked-in' %}
+          <h3 style="font-size:15px;margin:22px 0 10px">Checkout &amp; payment</h3>
+          <form method="post" action="{{ url_for('checkout', bid=b.id) }}">
+            <div class="form-grid">
+              <div class="field">
+                <label for="extra_charges">Extra charges (&#8377;)</label>
+                <input id="extra_charges" name="extra_charges" type="number"
+                       min="0" step="0.01" value="{{ b.extra_charges|money }}">
+                <span class="help">Restaurant, laundry, late checkout, etc.</span>
+              </div>
+              <div class="field">
+                <label for="method">Payment method</label>
+                <select id="method" name="method">
+                  {% for m in methods %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn" type="submit"
+                      onclick="return confirm('Complete checkout and generate the final bill?');">
+                Complete checkout
+              </button>
+            </div>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+{% block title %}Rooms{% endblock %}
+{% block heading %}Rooms{% endblock %}
+{% block subheading %}Manage the 18 rooms, their tariffs and live housekeeping status.{% endblock %}
+
+{% block actions %}
+  <a class="btn" href="{{ url_for('room_add') }}">+ Add room</a>
+{% endblock %}
+
+{% block content %}
+<section class="card">
+  {% if rooms %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>Room</th><th>Type</th><th>Floor</th><th>Capacity</th>
+            <th class="t-right">Tariff / night</th><th>Status</th><th>Active bookings</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rooms %}
+            <tr>
+              <td class="t-strong">{{ r.room_no }}</td>
+              <td>{{ r.room_type }}</td>
+              <td>{{ r.floor }}</td>
+              <td>{{ r.capacity }}</td>
+              <td class="t-right t-mono">&#8377;{{ r.price_per_night|money }}</td>
+              <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+              <td class="t-mono">{{ r.active_bookings }}</td>
+              <td class="t-right">
+                <div class="two-col-actions" style="justify-content:flex-end">
+                  <a class="btn btn-ghost btn-sm" href="{{ url_for('room_edit', rid=r.id) }}">Edit</a>
+                  <form method="post" action="{{ url_for('room_delete', rid=r.id) }}"
+                        onsubmit="return confirm('Delete room {{ r.room_no }}? This cannot be undone.');">
+                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><strong>No rooms yet</strong>Add your first room to start taking bookings.</div>
+  {% endif %}
+</section>
+
+<p class="note" style="margin-top:16px">
+  A room with booking history cannot be deleted &mdash; set its status to <strong>Maintenance</strong> instead.
+  This keeps old bills and reports correct.
+</p>
+{% endblock %}

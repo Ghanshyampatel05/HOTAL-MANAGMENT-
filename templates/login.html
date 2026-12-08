@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Portal — Hotel Tulsi &amp; Restaurant, Mehsana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --olive-dark: #252A1E;
+    --olive-surface: #343A2A;
+    --olive-line: rgba(197, 204, 180, 0.24);
+    --stone-bg: #EAE6DF;
+    --stone-card: #F4F1EB;
+    --stone-line: rgba(98, 105, 84, 0.34);
+    --ink-dark: #1B1E16;
+    --ink-muted: #525748;
+    --text-light: #F5F2EB;
+    --text-light-muted: #C2C6B5;
+    --accent-sand: #C8B594;
+    --error-bg: rgba(154, 43, 32, 0.09);
+    --error-text: #8C251B;
+    --success-bg: rgba(45, 106, 62, 0.11);
+    --success-text: #1F5B31;
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Jost', system-ui, -apple-system, sans-serif;
+    --font-guj: 'Noto Serif Gujarati', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    min-height: 100vh;
+    background: var(--stone-bg);
+    color: var(--ink-dark);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent-sand);
+    outline-offset: 3px;
+  }
+
+  .guj { font-family: var(--font-guj); letter-spacing: 0 !important; text-transform: none !important; }
+
+  /* Curtain Transition */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--olive-dark);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transform: translateY(0%);
+    transition: transform 0.85s var(--ease-editorial);
+  }
+  .curtain.is-open { transform: translateY(-100%); pointer-events: none; }
+  .curtain.is-closing { transform: translateY(0%); pointer-events: all; }
+  .curtain-guj { font-family: var(--font-guj); font-size: 1.2rem; color: var(--accent-sand); }
+  .curtain-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .curtain-sub {
+    font-size: 0.76rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+  }
+
+  /* Split Editorial Shell (Left Deep Olive + Right Warm Stone) */
+  .split-layout {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+  }
+
+  /* =========================================================
+     LEFT PANEL: DEEP OLIVE (#343A2A) ARCHITECTURAL SHOWCASE
+     ========================================================= */
+  .olive-panel {
+    position: relative;
+    background: var(--olive-surface);
+    color: var(--text-light);
+    padding: 28px 38px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .organic-curve {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .panel-top {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--text-light);
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .back-link:hover { color: var(--accent-sand); }
+
+  .visual-stage {
+    position: relative;
+    z-index: 5;
+    margin: auto 0;
+    padding: 20px 0;
+  }
+
+  .visual-frame {
+    position: relative;
+    width: 86%;
+    aspect-ratio: 4 / 3.1;
+    overflow: hidden;
+    background: var(--olive-dark);
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.28);
+  }
+  .visual-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.8);
+    transition: transform 0.85s var(--ease-editorial), opacity 0.35s ease;
+  }
+  .visual-frame.is-switching img { opacity: 0.25; transform: scale(1.06); }
+
+  /* Floating Circular NEXT Button (Matches Video 00:05.500) */
+  .next-circle {
+    position: absolute;
+    right: 6px;
+    top: 10px;
+    z-index: 8;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 242, 235, 0.42);
+    background: rgba(52, 58, 42, 0.72);
+    backdrop-filter: blur(8px);
+    color: var(--text-light);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.35s var(--ease-editorial);
+  }
+  .next-circle:hover {
+    background: var(--text-light);
+    color: var(--olive-dark);
+    transform: scale(1.08) rotate(8deg);
+  }
+
+  /* Straddling Editorial Title */
+  .slide-title-mask {
+    overflow: hidden;
+    margin-top: -54px;
+    margin-left: 10%;
+    position: relative;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .slide-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4.2vw, 4rem);
+    font-weight: 300;
+    line-height: 0.98;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    text-shadow: 0 10px 28px rgba(24, 28, 20, 0.45);
+    transition: transform 0.55s var(--ease-editorial), opacity 0.35s ease;
+  }
+  .slide-title-mask.is-switching .slide-title {
+    transform: translateY(36px);
+    opacity: 0;
+  }
+
+  .slide-meta-row {
+    margin-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+  }
+  .slide-desc {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-light-muted);
+    max-width: 38ch;
+  }
+  .slide-index {
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--accent-sand);
+    white-space: nowrap;
+  }
+
+  .panel-foot {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--olive-line);
+    padding-top: 16px;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+  }
+
+  /* =========================================================
+     RIGHT PANEL: WARM STONE (#EAE6DF) EDITORIAL LOGIN FORM
+     ========================================================= */
+  .stone-panel {
+    position: relative;
+    background: var(--stone-bg);
+    color: var(--ink-dark);
+    padding: 28px 44px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .stone-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .form-container {
+    width: 100%;
+    max-width: 400px;
+    margin: auto;
+    padding: 28px 0;
+    position: relative;
+    z-index: 4;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.8s var(--ease-editorial) 0.15s, transform 0.8s var(--ease-editorial) 0.15s;
+  }
+  body.is-ready .form-container { opacity: 1; transform: translateY(0); }
+
+  .form-container.shake {
+    animation: gentleShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+  @keyframes gentleShake {
+    10%, 90% { transform: translateX(-3px); }
+    20%, 80% { transform: translateX(6px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+
+  .eyebrow-tag {
+    font-size: 0.76rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 10px;
+  }
+  .login-heading {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 4vw, 3.3rem);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.04;
+    margin-bottom: 10px;
+  }
+  .login-sub {
+    font-size: 0.92rem;
+    color: var(--ink-muted);
+    margin-bottom: 28px;
+  }
+
+  /* Inline Alert */
+  .alert-box {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    margin-bottom: 18px;
+  }
+  .alert-box.show-error {
+    display: flex;
+    background: var(--error-bg);
+    border-left: 2.5px solid var(--error-text);
+    color: var(--error-text);
+  }
+  .alert-box.show-success {
+    display: flex;
+    background: var(--success-bg);
+    border-left: 2.5px solid var(--success-text);
+    color: var(--success-text);
+  }
+
+  /* Minimalist Architectural Inputs */
+  .field-group { margin-bottom: 20px; }
+  .field-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 7px;
+  }
+  .input-box { position: relative; display: flex; align-items: center; }
+  .field-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 46px 12px 14px;
+    background: var(--stone-card);
+    border: 1px solid var(--stone-line);
+    font-family: var(--font-sans);
+    font-size: 0.98rem;
+    color: var(--ink-dark);
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .field-input:focus {
+    outline: none;
+    background: #FFFFFF;
+    border-color: var(--olive-surface);
+  }
+
+  .eye-btn {
+    position: absolute;
+    right: 2px;
+    width: 44px; height: 44px;
+    background: transparent;
+    border: none;
+    color: var(--ink-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .eye-btn:hover { color: var(--olive-surface); }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 4px 0 24px;
+    font-size: 0.86rem;
+    color: var(--ink-muted);
+  }
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    min-height: 36px;
+  }
+  .check-label input { width: 16px; height: 16px; accent-color: var(--olive-surface); }
+  .hint-pill {
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border: 1px solid var(--stone-line);
+    border-radius: 999px;
+  }
+
+  .submit-pill {
+    width: 100%;
+    min-height: 52px;
+    border-radius: 999px;
+    border: 1px solid var(--olive-surface);
+    background: var(--olive-surface);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.28s ease, transform 0.25s var(--ease-editorial);
+  }
+  .submit-pill:hover:not(:disabled) {
+    background: var(--olive-dark);
+    transform: translateY(-2px);
+  }
+  .submit-pill:disabled { opacity: 0.8; cursor: wait; }
+
+  .spinner {
+    display: none;
+    width: 16px; height: 16px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #FFFFFF;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  .submit-pill.is-loading .spinner { display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .stone-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    border-top: 1px solid var(--stone-line);
+    padding-top: 16px;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  @media (max-width: 960px) {
+    .split-layout { grid-template-columns: 1fr; }
+    .olive-panel { min-height: 420px; padding: 22px 22px 26px; }
+    .visual-frame { width: 100%; }
+    .slide-title-mask { margin-left: 0; margin-top: -36px; }
+    .stone-panel { padding: 28px 22px 26px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Smooth Curtain Transition -->
+  <div class="curtain" id="pageCurtain" aria-hidden="true">
+    <div class="curtain-guj" lang="gu">પધારો</div>
+    <div class="curtain-title">Hotel Tulsi</div>
+    <div class="curtain-sub" id="curtainSub">Staff Portal &bull; Mehsana</div>
+  </div>
+
+  <main class="split-layout">
+    <!-- LEFT: Deep Olive Architectural Panel -->
+    <section class="olive-panel" aria-label="Hotel Tulsi modules">
+      <svg class="organic-curve" viewBox="0 0 800 860" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M520 -20 C680 120, 790 250, 720 410 C650 560, 480 510, 540 390 C595 280, 760 350, 790 560 C815 720, 620 820, 420 890" fill="none" stroke="rgba(197, 204, 180, 0.24)" stroke-width="1.2"/>
+      </svg>
+
+      <div class="panel-top">
+        <a href="landing.html" class="back-link smooth-route" data-label="Returning to Hotel Tulsi">&larr; Back to Website</a>
+        <span style="color: var(--accent-sand);">Hotel Tulsi, 2026</span>
+      </div>
+
+      <div class="visual-stage">
+        <button type="button" class="next-circle" id="nextSlideBtn" aria-label="Next module preview">Next</button>
+
+        <div class="visual-frame" id="visualFrame">
+          <img id="slideImg" src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1100&auto=format&fit=crop" alt="Hotel Tulsi front desk suite">
+        </div>
+
+        <div class="slide-title-mask" id="slideTitleMask">
+          <h2 class="slide-title" id="slideTitle">Front Desk<br>Control</h2>
+        </div>
+
+        <div class="slide-meta-row">
+          <p class="slide-desc" id="slideDesc">Manage real-time room check-ins, live occupancy across all 18 AC keys, and transparent GST billing from one calm workspace.</p>
+          <span class="slide-index" id="slideIndex">01 / 03</span>
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <span>Nagalpur Road, Mehsana</span>
+        <span class="guj" lang="gu" style="color:var(--accent-sand); font-size:0.88rem;">હોટેલ તુલસી</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: Warm Stone Editorial Login Form -->
+    <section class="stone-panel" aria-labelledby="loginTitle">
+      <svg class="organic-curve" viewBox="0 0 700 860" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-30 720 C160 640, 360 800, 560 720 C680 670, 720 560, 740 480" fill="none" stroke="rgba(98, 105, 84, 0.24)" stroke-width="1.1"/>
+      </svg>
+
+      <div class="stone-top">
+        <span>(Staff Portal)</span>
+        <span>Hotel Tulsi HMS</span>
+      </div>
+
+      <div class="form-container" id="formContainer">
+        <div class="eyebrow-tag">
+          <span class="guj" lang="gu" style="color:var(--olive-surface); font-weight:600; font-size:0.9rem;">પધારો</span> &bull; Admin Access
+        </div>
+        <h1 class="login-heading" id="loginTitle">Sign In</h1>
+        <p class="login-sub">Enter your Hotel Tulsi staff credentials to open the live management dashboard.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="alert-box show-success"><span>{{ messages[0][1] }}</span></div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="alert-box {{ 'show-error' if error }}" id="alertBox" role="alert" aria-live="polite">
+          <span id="alertText">{{ error or '' }}</span>
+        </div>
+
+        <form id="loginForm" method="POST" action="{{ url_for('login') }}" novalidate>
+          <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+          <div class="field-group">
+            <label class="field-label" for="username">Username</label>
+            <div class="input-box">
+              <input type="text" id="username" name="username" class="field-input" placeholder="admin" autocomplete="username" required autofocus>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="password">Password</label>
+            <div class="input-box">
+              <input type="password" id="password" name="password" class="field-input" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="eye-btn" id="eyeBtn" aria-label="Show password" aria-pressed="false">
+                <svg id="eyeOpen" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                <svg id="eyeClosed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="display:none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <label class="check-label">
+              <input type="checkbox" checked>
+              <span>Remember me</span>
+            </label>
+            <span class="hint-pill">Demo: admin / admin123</span>
+          </div>
+
+          <button type="submit" class="submit-pill" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitText">Enter Dashboard</span>
+          </button>
+        </form>
+      </div>
+
+      <div class="stone-foot">
+        <span>Pure Veg &bull; Free Parking</span>
+        <span>UPI &amp; Card Billing</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const prefersReducedMotion = false;
+
+    // 1. Curtain Reveal & Outgoing Navigation
+    const pageCurtain = document.getElementById('pageCurtain');
+    const curtainSub = document.getElementById('curtainSub');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        pageCurtain.classList.add('is-open');
+        document.body.classList.add('is-ready');
+      }, 420);
+    });
+
+    function routeWithCurtain(url, label) {
+      if (label) curtainSub.textContent = label;
+      pageCurtain.classList.remove('is-open');
+      pageCurtain.classList.add('is-closing');
+      setTimeout(() => { window.location.href = url; }, 540);
+    }
+
+    document.querySelectorAll('.smooth-route').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        routeWithCurtain(link.getAttribute('href'), link.dataset.label);
+      });
+    });
+
+    // 2. Left Olive Panel Interactive Showcase (Circular NEXT Button)
+    const SLIDES = [
+      {
+        titleHTML: 'Front Desk<br>Control',
+        desc: 'Manage real-time room check-ins, live occupancy across all 18 AC keys, and transparent GST billing from one calm workspace.',
+        img: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1100&auto=format&fit=crop'
+      },
+      {
+        titleHTML: '18 Curated<br>AC Rooms',
+        desc: 'Oversee Standard AC, Deluxe King Rooms, and Tulsi Family Suites across Floors 1 to 3 with instant availability toggles.',
+        img: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1100&auto=format&fit=crop'
+      },
+      {
+        titleHTML: 'Pure Veg<br>Kitchen',
+        desc: 'Coordinate Gujarati Thali orders, morning breakfasts, and family event catering alongside guest room invoices.',
+        img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1100&auto=format&fit=crop'
+      }
+    ];
+
+    let idx = 0;
+    const visualFrame = document.getElementById('visualFrame');
+    const slideImg = document.getElementById('slideImg');
+    const slideTitleMask = document.getElementById('slideTitleMask');
+    const slideTitle = document.getElementById('slideTitle');
+    const slideDesc = document.getElementById('slideDesc');
+    const slideIndex = document.getElementById('slideIndex');
+
+    function showSlide(n) {
+      idx = (n + SLIDES.length) % SLIDES.length;
+      const s = SLIDES[idx];
+      visualFrame.classList.add('is-switching');
+      slideTitleMask.classList.add('is-switching');
+      setTimeout(() => {
+        slideImg.src = s.img;
+        slideTitle.innerHTML = s.titleHTML;
+        slideDesc.textContent = s.desc;
+        slideIndex.textContent = `0${idx + 1} / 0${SLIDES.length}`;
+        visualFrame.classList.remove('is-switching');
+        slideTitleMask.classList.remove('is-switching');
+      }, 250);
+    }
+
+    document.getElementById('nextSlideBtn').addEventListener('click', () => showSlide(idx + 1));
+
+    // 3. Password Toggle & Preview Login Handler
+    const formContainer = document.getElementById('formContainer');
+    const loginForm = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const eyeBtn = document.getElementById('eyeBtn');
+    const eyeOpen = document.getElementById('eyeOpen');
+    const eyeClosed = document.getElementById('eyeClosed');
+    const alertBox = document.getElementById('alertBox');
+    const alertText = document.getElementById('alertText');
+    const submitBtn = document.getElementById('submitBtn');
+    const submitText = document.getElementById('submitText');
+
+    eyeBtn.addEventListener('click', () => {
+      const isText = passwordInput.type === 'text';
+      passwordInput.type = isText ? 'password' : 'text';
+      eyeOpen.style.display = isText ? 'block' : 'none';
+      eyeClosed.style.display = isText ? 'none' : 'block';
+      eyeBtn.setAttribute('aria-pressed', String(!isText));
+      eyeBtn.setAttribute('aria-label', isText ? 'Show password' : 'Hide password');
+      passwordInput.focus();
+    });
+
+    [usernameInput, passwordInput].forEach((el) => {
+      el.addEventListener('focus', () => { alertBox.className = 'alert-box'; });
+    });
+
+    loginForm.addEventListener('submit', (e) => {
+      // The form posts to Flask, which verifies the password hash stored in MySQL.
+      if (!usernameInput.value.trim() || !passwordInput.value) {
+        e.preventDefault();
+        alertBox.className = 'alert-box show-error';
+        alertText.textContent = 'Please enter your username and password.';
+        formContainer.classList.remove('shake');
+        void formContainer.offsetWidth;
+        formContainer.classList.add('shake');
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.classList.add('is-loading');
+      submitText.textContent = 'Signing in...';
+    });
+  </script>
+</body>
+</html>

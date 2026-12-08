@@ -1,0 +1,164 @@
+{% extends "admin_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Front desk overview{% endblock %}
+{% block subheading %}Live snapshot of rooms, arrivals and revenue at Hotel Tulsi, Mehsana.{% endblock %}
+
+{% block content %}
+<div class="grid-4">
+
+  <div class="stat is-gold">
+    <div class="stat-label">Occupancy right now</div>
+    <div class="ring-wrap" style="margin-top:10px">
+      <div class="ring" style="--pct: {{ stats.occupancy }}">
+        <span class="ring-label">{{ stats.occupancy }}%</span>
+      </div>
+      <div class="ring-caption">
+        <strong>{{ stats.occupied }}</strong> of {{ stats.total_rooms }} rooms<br>
+        occupied&nbsp;&middot;&nbsp;{{ stats.available }} available
+      </div>
+    </div>
+  </div>
+
+  <div class="stat is-blue">
+    <div class="stat-label">Pending enquiries</div>
+    <div class="stat-value">{{ stats.enquiries }}</div>
+    <div class="stat-hint">New booking requests waiting for confirmation</div>
+  </div>
+
+  <div class="stat is-green">
+    <div class="stat-label">Arriving today</div>
+    <div class="stat-value">{{ stats.arrivals }}</div>
+    <div class="stat-hint"><strong>{{ stats.departures }}</strong> guest(s) checking out today</div>
+  </div>
+
+  <div class="stat is-red">
+    <div class="stat-label">Revenue this month</div>
+    <div class="stat-value">&#8377;{{ stats.revenue|money }}</div>
+    <div class="stat-hint">Payments received at the front desk</div>
+  </div>
+
+</div>
+
+<div class="grid-2">
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Arrivals to process</h2>
+        <p>Confirmed bookings whose check-in date has arrived.</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('bookings', status='Confirmed') }}">See all</a>
+    </div>
+    {% if arrivals %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Guest</th><th>Room</th><th>Check-in</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for b in arrivals %}
+              <tr>
+                <td>
+                  <div class="t-strong">{{ b.guest_name }}</div>
+                  <div class="t-muted">{{ b.guest_phone }}</div>
+                </td>
+                <td>{{ b.room_no }} <span class="t-muted">{{ b.room_type }}</span></td>
+                <td>{{ b.check_in|nice_date }}</td>
+                <td class="t-right">
+                  <a class="btn btn-sm btn-gold" href="{{ url_for('booking_detail', bid=b.id) }}">Check in</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><strong>No arrivals pending</strong>Everything is checked in for today.</div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Departures</h2>
+        <p>Guests currently in-house whose checkout is due.</p>
+      </div>
+    </div>
+    {% if departures %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead>
+            <tr><th>Guest</th><th>Room</th><th>Checkout</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for b in departures %}
+              <tr>
+                <td>
+                  <div class="t-strong">{{ b.guest_name }}</div>
+                  <div class="t-muted">{{ b.guest_phone }}</div>
+                </td>
+                <td>{{ b.room_no }}</td>
+                <td>{{ b.check_out|nice_date }}</td>
+                <td class="t-right">
+                  <a class="btn btn-sm" href="{{ url_for('booking_detail', bid=b.id) }}">Settle bill</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><strong>No departures due</strong>No guest is checking out today.</div>
+    {% endif %}
+  </section>
+
+</div>
+
+<section class="card" style="margin-top:18px">
+  <div class="card-head">
+    <div>
+      <h2>Recent bookings</h2>
+      <p>Latest requests from the public website and the front desk.</p>
+    </div>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('bookings') }}">All bookings</a>
+  </div>
+  {% if recent %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>#</th><th>Guest</th><th>Room</th><th>Stay</th>
+            <th class="t-right">Amount</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in recent %}
+            <tr>
+              <td class="t-mono">#{{ b.id }}</td>
+              <td>
+                <div class="t-strong">{{ b.guest_name }}</div>
+                <div class="t-muted">{{ b.guest_phone }}</div>
+              </td>
+              <td>
+                <div>{{ b.room_no }}</div>
+                <div class="t-muted">{{ b.room_type }}</div>
+              </td>
+              <td>
+                <div>{{ b.check_in|nice_date }}</div>
+                <div class="t-muted">{{ b.check_out|nice_date }}</div>
+              </td>
+              <td class="t-right t-mono">&#8377;{{ b.total_amount|money }}</td>
+              <td><span class="badge badge-{{ b.status|lower|replace('-', '') }}">{{ b.status }}</span></td>
+              <td class="t-right">
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('booking_detail', bid=b.id) }}">Open</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><strong>No bookings yet</strong>New enquiries from the website will appear here.</div>
+  {% endif %}
+</section>
+{% endblock %}

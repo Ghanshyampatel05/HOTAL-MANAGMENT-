@@ -1,0 +1,67 @@
+{% extends "admin_base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block heading %}Bookings{% endblock %}
+{% block subheading %}Every enquiry, confirmation and stay in one list.{% endblock %}
+
+{% block content %}
+<div class="filters">
+  <a class="chip {{ 'active' if not status_filter }}" href="{{ url_for('bookings') }}">
+    All <span class="n">{{ counts.values()|sum }}</span>
+  </a>
+  {% for status in statuses %}
+    <a class="chip {{ 'active' if status_filter == status }}"
+       href="{{ url_for('bookings', status=status) }}">
+      {{ status }} <span class="n">{{ counts.get(status, 0) }}</span>
+    </a>
+  {% endfor %}
+
+  <form class="search" method="get" action="{{ url_for('bookings') }}">
+    {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="Search guest name, phone or booking #">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</div>
+
+<section class="card">
+  {% if bookings %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr>
+            <th>#</th><th>Guest</th><th>Room</th><th>Check-in</th><th>Check-out</th>
+            <th>Nights</th><th class="t-right">Amount</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td class="t-mono">#{{ b.id }}</td>
+              <td>
+                <div class="t-strong">{{ b.guest_name }}</div>
+                <div class="t-muted">{{ b.guest_phone }}</div>
+              </td>
+              <td>
+                <div>{{ b.room_no }}</div>
+                <div class="t-muted">{{ b.room_type }}</div>
+              </td>
+              <td>{{ b.check_in|nice_date }}</td>
+              <td>{{ b.check_out|nice_date }}</td>
+              <td class="t-mono">{{ (b.check_out - b.check_in).days }}</td>
+              <td class="t-right t-mono">&#8377;{{ b.total_amount|money }}</td>
+              <td><span class="badge badge-{{ b.status|lower|replace('-', '') }}">{{ b.status }}</span></td>
+              <td class="t-right">
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('booking_detail', bid=b.id) }}">Open</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <strong>No bookings found</strong>
+      {% if q or status_filter %}Try clearing the filters.{% else %}New website enquiries will show up here.{% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

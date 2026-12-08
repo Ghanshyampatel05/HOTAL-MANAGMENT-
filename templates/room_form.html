@@ -1,0 +1,67 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block subheading %}Room tariff and housekeeping status are used on the booking form and bills.{% endblock %}
+
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('rooms') }}">&larr; All rooms</a>
+{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width:720px">
+  <div class="card-body">
+    <form method="post"
+          action="{{ url_for('room_edit', rid=room.id) if room else url_for('room_add') }}">
+      <div class="form-grid">
+        <div class="field">
+          <label for="room_no">Room number</label>
+          <input id="room_no" name="room_no" type="text" required
+                 value="{{ room.room_no if room else '' }}" placeholder="e.g. 207">
+        </div>
+        <div class="field">
+          <label for="room_type">Room type</label>
+          <select id="room_type" name="room_type" required>
+            {% for t in types %}
+              <option value="{{ t }}" {{ 'selected' if room and room.room_type == t }}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="price_per_night">Tariff per night (&#8377;)</label>
+          <input id="price_per_night" name="price_per_night" type="number" min="1" step="1" required
+                 value="{{ room.price_per_night if room else '' }}" placeholder="2200">
+        </div>
+        <div class="field">
+          <label for="capacity">Capacity (guests)</label>
+          <input id="capacity" name="capacity" type="number" min="1" max="10" required
+                 value="{{ room.capacity if room else 2 }}">
+        </div>
+        <div class="field">
+          <label for="floor">Floor</label>
+          <input id="floor" name="floor" type="number" min="0" max="20" required
+                 value="{{ room.floor if room else 1 }}">
+        </div>
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {{ 'selected' if room and room.status == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field full">
+          <label for="description">Description</label>
+          <input id="description" name="description" type="text" maxlength="255"
+                 value="{{ room.description if room else '' }}"
+                 placeholder="Short note shown to the front desk, e.g. balcony, quiet corridor">
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" type="submit">{{ 'Save changes' if room else 'Add room' }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('rooms') }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

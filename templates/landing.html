@@ -1,0 +1,1958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hotel Tulsi &amp; Restaurant — Mehsana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500&family=Noto+Serif+Gujarati:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Exact Editorial Olive & Warm Alabaster Palette */
+    --olive-dark: #252A1E;
+    --olive-surface: #343A2A;
+    --olive-mid: #474F3B;
+    --olive-line-dark: rgba(197, 204, 180, 0.24);
+    --stone-bg: #EAE6DF;
+    --stone-card: #F4F1EB;
+    --stone-line: rgba(98, 105, 84, 0.34);
+    --ink-dark: #1B1E16;
+    --ink-muted: #525748;
+    --text-light: #F5F2EB;
+    --text-light-muted: #C2C6B5;
+    --accent-sand: #C8B594;
+    --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Jost', system-ui, -apple-system, sans-serif;
+    --font-guj: 'Noto Serif Gujarati', serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--olive-dark);
+    color: var(--ink-dark);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent-sand);
+    outline-offset: 3px;
+  }
+
+  .guj { font-family: var(--font-guj); letter-spacing: 0 !important; text-transform: none !important; }
+
+  /* Subtle Custom Editorial Cursor Dot (Desktop Fine Pointer) */
+  .cursor-dot {
+    position: fixed;
+    top: 0; left: 0;
+    width: 28px; height: 28px;
+    border: 1px solid rgba(200, 181, 148, 0.85);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 260;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: width 0.28s var(--ease-editorial), height 0.28s var(--ease-editorial), background 0.25s ease, opacity 0.25s ease;
+  }
+  .cursor-dot.is-hover {
+    width: 52px; height: 52px;
+    background: rgba(200, 181, 148, 0.14);
+  }
+  @media (hover: none), (pointer: coarse) { .cursor-dot { display: none; } }
+
+  /* =========================================================
+     LUXURY CURTAIN PRELOADER & PAGE TRANSITION
+     ========================================================= */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: var(--olive-dark);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transform: translateY(0%);
+    transition: transform 0.9s var(--ease-editorial);
+  }
+  .curtain.is-open { transform: translateY(-100%); pointer-events: none; }
+  .curtain.is-closing { transform: translateY(0%); pointer-events: all; }
+  .curtain-guj { font-family: var(--font-guj); font-size: 1.25rem; color: var(--accent-sand); }
+  .curtain-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4.5vw, 3.6rem);
+    font-weight: 300;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  .curtain-sub {
+    font-size: 0.78rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+  }
+  .curtain-line {
+    width: 140px; height: 1px;
+    background: rgba(245, 242, 235, 0.18);
+    overflow: hidden;
+    position: relative;
+    margin-top: 8px;
+  }
+  .curtain-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent-sand);
+    transform: translateX(-100%);
+    animation: loadBar 0.75s var(--ease-editorial) forwards;
+  }
+  @keyframes loadBar { to { transform: translateX(0); } }
+
+  /* =========================================================
+     FULL-SCREEN EDITORIAL MENU DRAWER
+     ========================================================= */
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    background: rgba(37, 42, 30, 0.98);
+    backdrop-filter: blur(18px);
+    color: var(--text-light);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28px 44px 36px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-16px);
+    transition: opacity 0.45s var(--ease-editorial), transform 0.45s var(--ease-editorial), visibility 0.45s;
+  }
+  .menu-overlay.open { opacity: 1; visibility: visible; transform: translateY(0); }
+
+  .menu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--olive-line-dark);
+    padding-bottom: 20px;
+  }
+  .menu-nav {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 720px;
+  }
+  .menu-nav a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 18px;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    text-decoration: none;
+    transition: color 0.25s ease, transform 0.3s var(--ease-editorial);
+  }
+  .menu-nav a span {
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: var(--accent-sand);
+  }
+  .menu-nav a:hover { color: var(--accent-sand); transform: translateX(14px); }
+
+  .menu-foot {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    border-top: 1px solid var(--olive-line-dark);
+    padding-top: 20px;
+    font-size: 0.82rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+  }
+
+  /* =========================================================
+     SECTION 1: FULL-BLEED ARCHITECTURAL HERO (VIDEO 00:00-00:01.5)
+     ========================================================= */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: var(--olive-dark);
+    color: var(--text-light);
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: -3%;
+    z-index: 0;
+    background:
+      linear-gradient(180deg, rgba(24, 28, 20, 0.56) 0%, rgba(24, 28, 20, 0.28) 46%, rgba(24, 28, 20, 0.72) 100%),
+      url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
+    transform: scale(1.1);
+    transition: transform 1.8s var(--ease-editorial);
+    will-change: transform;
+  }
+  body.is-ready .hero-bg {
+    transform: scale(1.01);
+    animation: heroDrift 24s ease-in-out 1.8s infinite alternate;
+  }
+  @keyframes heroDrift {
+    from { transform: scale(1.01) translate3d(0, 0, 0); }
+    to   { transform: scale(1.08) translate3d(-1.4%, -1%, 0); }
+  }
+
+  /* Minimalist Top Bar (Matches Video: = MENU | HOTEL TULSI | OUR LOCATION  ADMIN PORTAL) */
+  .top-bar {
+    position: relative;
+    z-index: 15;
+    width: 100%;
+    padding: 20px 36px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border-bottom: 1px solid rgba(245, 242, 235, 0.16);
+  }
+
+  .bar-btn {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 6px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .bar-btn:hover { color: var(--accent-sand); }
+
+  .bar-brand {
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-light);
+  }
+  .bar-brand-en {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 400;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .bar-brand-guj {
+    display: block;
+    font-family: var(--font-guj);
+    font-size: 0.78rem;
+    color: var(--accent-sand);
+    margin-top: 1px;
+  }
+
+  .bar-right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* Hero Centerpiece Display Headline + Glass Booking Strip */
+  .hero-center {
+    position: relative;
+    z-index: 10;
+    max-width: 1180px;
+    width: 100%;
+    margin: auto;
+    padding: 40px 28px;
+    text-align: center;
+  }
+
+  .hero-title-wrap {
+    overflow: hidden;
+    margin-bottom: 34px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 7.2vw, 6.4rem);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.04;
+    color: #FFFFFF;
+    text-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    transform: translateY(110%);
+    opacity: 0;
+    transition: transform 1.1s var(--ease-editorial) 0.15s, opacity 0.9s ease 0.15s;
+  }
+  body.is-ready .hero-title {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Quick Horizontal Glass Booking Bar (Matches Video: • Dates | • Rooms | • Adults/Children | LET'S GO) */
+  .booking-bar {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+    padding: 10px 14px 10px 24px;
+    background: rgba(37, 42, 30, 0.56);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(245, 242, 235, 0.24);
+    border-radius: 999px;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.9s ease 0.42s, transform 0.9s var(--ease-editorial) 0.42s;
+  }
+  body.is-ready .booking-bar { opacity: 1; transform: translateY(0); }
+
+  .bar-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    color: var(--text-light);
+    padding-right: 16px;
+    border-right: 1px solid rgba(245, 242, 235, 0.2);
+  }
+  .bar-field:last-of-type { border-right: none; padding-right: 6px; }
+  .bar-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent-sand);
+  }
+  .bar-field select,
+  .bar-field input {
+    background: transparent;
+    border: none;
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    min-height: 36px;
+    cursor: pointer;
+  }
+  .bar-field select option { background: var(--olive-dark); color: #FFFFFF; }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 26px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.28s ease, color 0.28s ease, border-color 0.28s ease, transform 0.25s var(--ease-editorial);
+  }
+  .pill-btn-light {
+    background: rgba(245, 242, 235, 0.14);
+    border: 1px solid rgba(245, 242, 235, 0.6);
+    color: #FFFFFF;
+  }
+  .pill-btn-light:hover {
+    background: #FFFFFF;
+    color: var(--olive-dark);
+    transform: translateY(-2px);
+  }
+  .pill-btn-dark {
+    background: transparent;
+    border: 1px solid rgba(27, 30, 22, 0.45);
+    color: var(--ink-dark);
+  }
+  .pill-btn-dark:hover {
+    background: var(--olive-surface);
+    border-color: var(--olive-surface);
+    color: #FFFFFF;
+    transform: translateY(-2px);
+  }
+
+  .hero-foot {
+    position: relative;
+    z-index: 10;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 18px 28px 34px;
+    text-align: center;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: rgba(245, 242, 235, 0.84);
+    border-top: 1px solid rgba(245, 242, 235, 0.14);
+  }
+
+  /* =========================================================
+     SECTION 2: WARM STONE (#EAE6DF) SPACES CAROUSEL (VIDEO 00:02-00:04)
+     ========================================================= */
+  .spaces-section {
+    position: relative;
+    min-height: 100vh;
+    background: var(--stone-bg);
+    color: var(--ink-dark);
+    padding: 32px 0 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Organic Delicate Sweeping SVG Ribbon Curve (Matches Video 00:02 - 00:04) */
+  .organic-curve-light {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .meta-header {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    padding: 0 36px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: start;
+    gap: 16px;
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .meta-center { text-align: center; }
+  .meta-right { text-align: right; line-height: 1.55; }
+  .meta-muted { color: var(--ink-muted); }
+
+  /* 3-Slot Editorial Horizontal Carousel */
+  .spaces-stage {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 17% 1fr 17%;
+    align-items: center;
+    gap: 28px;
+    margin: 22px 0;
+  }
+
+  .side-preview {
+    position: relative;
+    height: 230px;
+    overflow: hidden;
+    cursor: pointer;
+    background: #DCD6CB;
+    border: none;
+    padding: 0;
+    display: block;
+    width: 100%;
+    transition: transform 0.5s var(--ease-editorial), opacity 0.35s ease;
+  }
+  .side-preview img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.92);
+    transition: transform 0.7s var(--ease-editorial), filter 0.35s ease;
+  }
+  .side-preview:hover img {
+    transform: scale(1.06);
+    filter: brightness(1);
+  }
+  .side-label {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    background: rgba(27, 30, 22, 0.72);
+    color: #FFFFFF;
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Center Feature Column with True Split-Color Overlapping Title */
+  .center-showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .center-frame-outer {
+    position: relative;
+    width: min(460px, 74vw);
+    aspect-ratio: 1 / 0.94;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Outer Dark Title (Visible where text extends BEYOND the photo edges) */
+  .split-title-outer {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, 92vw);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+    font-weight: 300;
+    line-height: 0.96;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-dark);
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.35s ease, transform 0.55s var(--ease-editorial);
+  }
+
+  .center-photo-box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--olive-dark);
+    z-index: 3;
+    box-shadow: 0 28px 60px rgba(27, 30, 22, 0.14);
+  }
+  .center-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.76);
+    transition: transform 0.85s var(--ease-editorial), opacity 0.45s ease;
+  }
+  .center-photo-box:hover img { transform: scale(1.04); }
+
+  /* Inner White Title (Clipped identically inside the photo — exact Video 00:02.500 effect!) */
+  .split-title-inner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, 92vw);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6.2vw, 5.4rem);
+    font-weight: 300;
+    line-height: 0.96;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    pointer-events: none;
+    z-index: 4;
+    transition: opacity 0.35s ease, transform 0.55s var(--ease-editorial);
+  }
+
+  .center-frame-outer.is-switching .split-title-outer,
+  .center-frame-outer.is-switching .split-title-inner {
+    opacity: 0;
+    transform: translate(-50%, -38%);
+  }
+
+  .space-caption-row {
+    width: min(460px, 86vw);
+    margin-top: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+  }
+  .space-caption-text {
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 30ch;
+  }
+  .space-guj-tag {
+    display: block;
+    font-family: var(--font-guj);
+    font-size: 0.88rem;
+    color: var(--olive-surface);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .spaces-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    position: relative;
+    z-index: 5;
+  }
+  .s-dot {
+    width: 28px; height: 2px;
+    border: none;
+    background: rgba(27, 30, 22, 0.22);
+    cursor: pointer;
+    padding: 8px 0;
+    background-clip: content-box;
+    transition: background-color 0.3s ease, width 0.3s var(--ease-editorial);
+  }
+  .s-dot.active { width: 48px; background-color: var(--olive-surface); }
+
+  /* =========================================================
+     SECTION 3: DEEP OLIVE (#343A2A) ROOMS SHOWCASE (VIDEO 00:05-00:07.5)
+     ========================================================= */
+  .rooms-section {
+    position: relative;
+    min-height: 100vh;
+    background: var(--olive-surface);
+    color: var(--text-light);
+    padding: 36px 36px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  .rooms-top-grid {
+    position: relative;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: 0.9fr 1.3fr 0.8fr;
+    gap: 24px;
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+  .rooms-intro-copy {
+    font-size: 0.86rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    line-height: 1.6;
+    color: var(--text-light-muted);
+    max-width: 44ch;
+    margin-top: 8px;
+  }
+
+  /* Organic Looping SVG Line on Right Side (Matches Video 00:05.500) */
+  .organic-curve-dark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Split Editorial Grid with Straddling Giant Title */
+  .rooms-stage {
+    position: relative;
+    z-index: 6;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 36px;
+    align-items: stretch;
+    flex: 1;
+    min-height: 520px;
+  }
+
+  .room-photo-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .room-photo-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3.2;
+    overflow: hidden;
+    background: var(--olive-dark);
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.28);
+  }
+  .room-photo-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: brightness(0.84);
+    transition: transform 0.85s var(--ease-editorial), opacity 0.4s ease;
+  }
+  .room-photo-frame.is-switching img {
+    opacity: 0.2;
+    transform: scale(1.07);
+  }
+
+  .room-progress-bar {
+    width: 100%;
+    height: 1px;
+    background: rgba(245, 242, 235, 0.22);
+    margin-top: 18px;
+    position: relative;
+  }
+  .room-progress-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 33.33%;
+    background: var(--accent-sand);
+    transition: width 0.6s var(--ease-editorial);
+  }
+  .room-counter {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    color: var(--text-light-muted);
+  }
+
+  /* Right Column: Giant Overlapping Title + Circular NEXT + Specs */
+  .room-info-col {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 0 36px;
+  }
+
+  /* Signature Circular NEXT Button (Matches Video 00:05.500 Upper-Right) */
+  .next-circle-btn {
+    align-self: flex-end;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 242, 235, 0.42);
+    background: rgba(52, 58, 42, 0.65);
+    backdrop-filter: blur(8px);
+    color: var(--text-light);
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s ease, color 0.3s ease, transform 0.35s var(--ease-editorial), border-color 0.3s ease;
+  }
+  .next-circle-btn:hover {
+    background: var(--text-light);
+    color: var(--olive-dark);
+    border-color: var(--text-light);
+    transform: scale(1.08) rotate(8deg);
+  }
+
+  /* Giant Straddling Display Title (Extends Over the Photo Right Edge Like Video!) */
+  .room-title-mask {
+    overflow: hidden;
+    margin-left: -34%;
+    margin-top: -16px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 12;
+    pointer-events: none;
+  }
+  .room-big-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 5.4vw, 5.1rem);
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #FFFFFF;
+    text-shadow: 0 10px 30px rgba(24, 28, 20, 0.42);
+    transition: transform 0.6s var(--ease-editorial), opacity 0.4s ease;
+  }
+  .room-title-mask.is-switching .room-big-title {
+    transform: translateY(44px);
+    opacity: 0;
+  }
+
+  .room-bottom-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding-top: 12px;
+  }
+
+  .room-price-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .room-tariff {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 400;
+    color: var(--accent-sand);
+    line-height: 1;
+  }
+  .room-tariff span {
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+    margin-left: 6px;
+  }
+
+  .room-specs {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-light-muted);
+    min-width: 220px;
+  }
+  .room-specs li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .room-specs li::before {
+    content: "";
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent-sand);
+    flex-shrink: 0;
+  }
+
+  /* =========================================================
+     SECTION 4: EDITORIAL PURE VEG MENU & FOOTER STRIP
+     ========================================================= */
+  .dining-footer-band {
+    background: var(--stone-bg);
+    color: var(--ink-dark);
+    padding: 72px 36px 40px;
+    border-top: 1px solid var(--stone-line);
+  }
+  .dining-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  .dining-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--stone-line);
+    margin-bottom: 32px;
+  }
+  .dining-head h2 {
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4vw, 3.4rem);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.05;
+  }
+  .dining-tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+  .d-tab {
+    min-height: 44px;
+    padding: 8px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--stone-line);
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .d-tab.active, .d-tab:hover {
+    background: var(--olive-surface);
+    border-color: var(--olive-surface);
+    color: #FFFFFF;
+  }
+
+  .menu-grid {
+    display: none;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px 48px;
+  }
+  .menu-grid.active { display: grid; }
+  .dish-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--stone-line);
+  }
+  .dish-title { font-size: 1.02rem; font-weight: 500; color: var(--ink-dark); }
+  .dish-guj { font-family: var(--font-guj); font-size: 0.88rem; color: var(--olive-mid); margin-left: 8px; }
+  .dish-desc { display: block; font-size: 0.86rem; color: var(--ink-muted); margin-top: 3px; }
+  .dish-cost {
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: var(--olive-surface);
+    white-space: nowrap;
+  }
+
+  .site-footer {
+    max-width: 1180px;
+    margin: 56px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--stone-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .site-footer a {
+    color: var(--olive-surface);
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .site-footer a:hover { text-decoration: underline; }
+
+  /* =========================================================
+     INTERACTIVE STAY ESTIMATOR MODAL
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    background: rgba(24, 28, 20, 0.72);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+  .modal-backdrop.open { opacity: 1; visibility: visible; }
+
+  .modal-box {
+    background: var(--stone-bg);
+    color: var(--ink-dark);
+    width: 100%;
+    max-width: 480px;
+    padding: 36px;
+    border: 1px solid var(--stone-line);
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.36);
+    transform: translateY(20px);
+    transition: transform 0.4s var(--ease-editorial);
+  }
+  .modal-backdrop.open .modal-box { transform: translateY(0); }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--stone-line);
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+  }
+  .modal-head h3 {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .close-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--stone-line);
+    background: transparent;
+    color: var(--ink-dark);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-btn:hover { background: var(--olive-surface); color: #FFFFFF; }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .calc-field label {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+  .calc-field input,
+  .calc-field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    background: var(--stone-card);
+    border: 1px solid var(--stone-line);
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    color: var(--ink-dark);
+  }
+
+  .est-summary {
+    background: var(--stone-card);
+    border: 1px solid var(--stone-line);
+    padding: 18px 20px;
+    margin-bottom: 22px;
+  }
+  .est-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+  .est-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid var(--stone-line);
+    padding-top: 12px;
+    margin-top: 10px;
+    font-weight: 500;
+  }
+  .est-total strong {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    color: var(--olive-surface);
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .spaces-stage { grid-template-columns: 1fr; padding: 0 24px; }
+    .side-preview { display: none; }
+    .rooms-stage { grid-template-columns: 1fr; }
+    .room-title-mask { margin-left: 0; margin-top: 8px; }
+    .rooms-top-grid { grid-template-columns: 1fr; }
+    .menu-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .top-bar { padding: 14px 18px; grid-template-columns: auto 1fr auto; }
+    .bar-hide-sm { display: none; }
+    .booking-bar { border-radius: 18px; padding: 14px 16px; gap: 10px; }
+    .bar-field { border-right: none; padding-right: 0; }
+    .meta-header { padding: 0 20px 16px; grid-template-columns: 1fr 1fr; }
+    .meta-center { display: none; }
+    .rooms-section { padding: 28px 20px 44px; }
+    .dining-footer-band { padding: 52px 20px 32px; }
+    .space-caption-row { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* ---------- Booking form (Flask POST -> /book) ---------- */
+  .book-section {
+    background: var(--stone-bg);
+    padding: clamp(58px, 8vw, 104px) clamp(18px, 5vw, 84px);
+    border-top: 1px solid var(--stone-line);
+  }
+  .book-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: clamp(28px, 5vw, 72px);
+    align-items: start;
+  }
+  .book-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--olive-mid);
+  }
+  .book-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    font-weight: 400;
+    line-height: 0.98;
+    color: var(--ink-dark);
+    margin: 12px 0 18px;
+  }
+  .book-lead {
+    color: var(--ink-muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+    max-width: 40ch;
+  }
+  .book-points { list-style: none; margin: 26px 0 0; display: grid; gap: 10px; }
+  .book-points li { display: flex; gap: 12px; font-size: 0.92rem; color: var(--ink-muted); }
+  .book-points span { color: var(--accent-sand); font-family: var(--font-display); font-weight: 600; }
+  .book-contact { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--stone-line); }
+  .book-contact-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-muted); }
+  .book-contact-value { font-family: var(--font-display); font-size: 1.5rem; color: var(--ink-dark); margin-top: 4px; }
+  .book-contact-note { font-size: 0.84rem; color: var(--ink-muted); margin-top: 2px; }
+
+  .book-form {
+    background: var(--stone-card);
+    border: 1px solid var(--stone-line);
+    border-radius: 4px;
+    padding: clamp(20px, 3vw, 34px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 18px;
+    box-shadow: 0 24px 60px rgba(37, 42, 30, 0.08);
+  }
+  .book-field { display: flex; flex-direction: column; gap: 7px; }
+  .book-field.full { grid-column: 1 / -1; }
+  .book-field label {
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .book-field input,
+  .book-field select,
+  .book-field textarea {
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    color: var(--ink-dark);
+    background: #FBF9F4;
+    border: 1px solid rgba(98, 105, 84, 0.28);
+    border-radius: 2px;
+    padding: 11px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .book-field input:focus,
+  .book-field select:focus,
+  .book-field textarea:focus {
+    border-color: var(--olive-surface);
+    background: #FFFFFF;
+  }
+  .book-field textarea { resize: vertical; min-height: 88px; }
+  .book-submit {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+    border: 1px solid var(--olive-surface);
+    background: var(--olive-surface);
+    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: 14px 18px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .book-submit:hover { background: var(--olive-dark); }
+  .book-flash {
+    grid-column: 1 / -1;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    padding: 12px 14px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+  }
+  .book-flash.success { background: #E7F0E6; border-color: #BFD6B8; color: #2F5A31; }
+  .book-flash.error { background: #F8E9E5; border-color: #E7C4BA; color: #8A3529; }
+  .book-note { grid-column: 1 / -1; font-size: 0.76rem; color: var(--ink-muted); text-align: center; }
+
+  @media (max-width: 920px) {
+    .book-inner { grid-template-columns: 1fr; }
+    .book-form { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- Curtain Preloader & Route Transition -->
+  <div class="curtain" id="pageCurtain" aria-hidden="true">
+    <div class="curtain-guj" lang="gu">પધારો</div>
+    <div class="curtain-title">Hotel Tulsi</div>
+    <div class="curtain-sub" id="curtainSub">Mehsana &bull; Pure Veg Hospitality</div>
+    <div class="curtain-line"></div>
+  </div>
+
+  <!-- Full-Screen Editorial Menu Overlay -->
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <div class="menu-top">
+      <span style="font-size:0.78rem; letter-spacing:0.22em; text-transform:uppercase;">Hotel Tulsi &bull; Navigation</span>
+      <button type="button" class="bar-btn" id="closeMenuBtn">Close &times;</button>
+    </div>
+    <ul class="menu-nav">
+      <li><a href="#top" class="menu-link"><span>01</span>Overview</a></li>
+      <li><a href="#spaces" class="menu-link"><span>02</span>Hotel Spaces</a></li>
+      <li><a href="#rooms" class="menu-link"><span>03</span>Suites &amp; Rooms</a></li>
+      <li><a href="#menu" class="menu-link"><span>04</span>Pure Veg Dining</a></li>
+      <li><a href="{{ url_for('login') }}" class="smooth-route" data-label="Opening Staff Portal"><span>05</span>Admin Portal</a></li>
+    </ul>
+    <div class="menu-foot">
+      <span>Bus Stand Highway, Nagalpur Road, Mehsana</span>
+      <span class="guj" lang="gu">અતિથિ દેવો ભવ: — હોટેલ તુલસી</span>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SECTION 1: FULL-BLEED ARCHITECTURAL HERO
+       ========================================================= -->
+  <section class="hero" id="top">
+    <div class="hero-bg" aria-hidden="true"></div>
+
+    <header class="top-bar">
+      <div>
+        <button type="button" class="bar-btn" id="openMenuBtn" aria-label="Open navigation menu">
+          <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+            <line x1="0" y1="3" x2="18" y2="3"></line>
+            <line x1="0" y1="11" x2="12" y2="11"></line>
+          </svg>
+          Menu
+        </button>
+      </div>
+
+      <a href="#top" class="bar-brand">
+        <span class="bar-brand-en">Hotel Tulsi</span>
+        <span class="bar-brand-guj" lang="gu">હોટેલ તુલસી &bull; મહેસાણા</span>
+      </a>
+
+      <div class="bar-right">
+        <a href="#spaces" class="bar-btn bar-hide-sm">Our Spaces</a>
+        <a href="{{ url_for('login') }}" class="bar-btn smooth-route" data-label="Opening Staff Portal">Admin Portal</a>
+      </div>
+    </header>
+
+    <div class="hero-center">
+      <div class="hero-title-wrap">
+        <h1 class="hero-title">Hotel Tulsi Mehsana</h1>
+      </div>
+
+      <!-- Minimalist Translucent Quick Estimator Bar (Exact Video Composition) -->
+      <div class="booking-bar" role="region" aria-label="Quick stay estimator">
+        <div class="bar-field">
+          <span class="bar-dot" aria-hidden="true"></span>
+          <label for="quickNights" class="sr-only" style="position:absolute;opacity:0;pointer-events:none;">Nights</label>
+          <select id="quickNights" aria-label="Number of nights">
+            <option value="1">1 Night</option>
+            <option value="2" selected>2 Nights</option>
+            <option value="3">3 Nights</option>
+            <option value="5">5 Nights</option>
+          </select>
+        </div>
+        <div class="bar-field">
+          <span class="bar-dot" aria-hidden="true"></span>
+          <select id="quickRoom" aria-label="Select room category">
+            <option value="Standard AC Room|1500">Standard AC (₹1,500)</option>
+            <option value="Deluxe King Room|2200" selected>Deluxe Room (₹2,200)</option>
+            <option value="Tulsi Family Suite|3400">Family Suite (₹3,400)</option>
+          </select>
+        </div>
+        <div class="bar-field">
+          <span class="bar-dot" aria-hidden="true"></span>
+          <select id="quickGuests" aria-label="Number of guests">
+            <option value="1">1 Room • 2 Guests</option>
+            <option value="2">2 Rooms • 4 Guests</option>
+            <option value="3">3 Rooms • Family</option>
+          </select>
+        </div>
+        <button type="button" class="pill-btn pill-btn-light" id="heroEstimateBtn">Let's Go</button>
+      </div>
+    </div>
+
+    <div class="hero-foot">
+      Hotel Tulsi &amp; Restaurant sits right on Bus Stand Highway near Nagalpur Road, Mehsana — pairing 18 quiet, spotless AC rooms with an upscale 100% pure-vegetarian Gujarati family restaurant and complimentary on-site parking.
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2: WARM ALABASTER STONE (#EAE6DF) SPACES CAROUSEL
+       ========================================================= -->
+  <section class="spaces-section" id="spaces">
+    <!-- Delicate Organic Flowing SVG Curve -->
+    <svg class="organic-curve-light" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-40 520 C180 680, 420 790, 680 710 C940 630, 1080 540, 1180 610 C1260 665, 1180 755, 1110 720 C1050 690, 1120 550, 1480 440" fill="none" stroke="rgba(98, 105, 84, 0.34)" stroke-width="1.2"/>
+    </svg>
+
+    <div class="meta-header">
+      <div>Hotel Tulsi, 2026</div>
+      <div class="meta-center meta-muted">(Hotel Spaces)</div>
+      <div class="meta-right">
+        <div>Mehsana &bull; <span class="guj" lang="gu">મહેસાણા</span></div>
+        <div class="meta-muted">Nagalpur Road, Bus Stand Hwy</div>
+      </div>
+    </div>
+
+    <div class="spaces-stage">
+      <!-- Previous Space Peek -->
+      <button type="button" class="side-preview" id="prevSpaceBtn" aria-label="Previous hotel space">
+        <img id="prevSpaceImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=700&auto=format&fit=crop" alt="Previous space preview" loading="lazy">
+        <span class="side-label" id="prevSpaceLabel">&larr; Prev</span>
+      </button>
+
+      <!-- Center Feature with Exact Split White/Ink Overlapping Typography -->
+      <div class="center-showcase">
+        <div class="center-frame-outer" id="spaceFrame">
+          <h2 class="split-title-outer" id="spaceTitleOuter">Hotel<br>Guest Area</h2>
+          <div class="center-photo-box">
+            <img id="spaceMainImg" src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1100&auto=format&fit=crop" alt="Hotel Tulsi Guest Area">
+            <div class="split-title-inner" id="spaceTitleInner" aria-hidden="true">Hotel<br>Guest Area</div>
+          </div>
+        </div>
+
+        <div class="space-caption-row">
+          <p class="space-caption-text">
+            <span class="space-guj-tag" id="spaceGujTag" lang="gu">શાંત અને આરામદાયક મહેમાનગતિ</span>
+            <span id="spaceDesc">A calm, well-lit welcome lounge and front desk designed for smooth family check-ins and relaxed highway stops.</span>
+          </p>
+          <a href="#menu" class="pill-btn pill-btn-dark" id="spaceActionBtn">Learn More</a>
+        </div>
+      </div>
+
+      <!-- Next Space Peek -->
+      <button type="button" class="side-preview" id="nextSpaceBtn" aria-label="Next hotel space">
+        <img id="nextSpaceImg" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=700&auto=format&fit=crop" alt="Next space preview" loading="lazy">
+        <span class="side-label" id="nextSpaceLabel">Next &rarr;</span>
+      </button>
+    </div>
+
+    <div class="spaces-dots" role="tablist" aria-label="Hotel spaces pagination">
+      <button type="button" class="s-dot active" data-space="0" aria-label="Space 1: Guest Area"></button>
+      <button type="button" class="s-dot" data-space="1" aria-label="Space 2: Pure Veg Dining"></button>
+      <button type="button" class="s-dot" data-space="2" aria-label="Space 3: Catering & Parking"></button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3: DEEP OLIVE (#343A2A) ROOMS SHOWCASE (VIDEO 00:05-00:07.5)
+       ========================================================= -->
+  <section class="rooms-section" id="rooms">
+    <!-- Organic Looping SVG Line on Right Side -->
+    <svg class="organic-curve-dark" viewBox="0 0 1440 860" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M980 -20 C1160 120, 1340 240, 1280 390 C1220 530, 1020 500, 1060 390 C1095 295, 1310 340, 1360 520 C1405 680, 1180 790, 960 880" fill="none" stroke="rgba(197, 204, 180, 0.24)" stroke-width="1.2"/>
+    </svg>
+
+    <div class="rooms-top-grid">
+      <div>Hotel Tulsi</div>
+      <div>
+        <div style="color: var(--accent-sand);">(Rooms)</div>
+        <p class="rooms-intro-copy">All 18 air-conditioned rooms at Hotel Tulsi feature spotless linens, calm interiors, high-speed Wi-Fi, prompt in-room pure-vegetarian dining, and hassle-free UPI or card checkout.</p>
+      </div>
+      <div style="text-align:right; color: var(--text-light-muted);">
+        <div>18 AC Keys &bull; 3 Floors</div>
+        <div style="margin-top:4px;">Free On-Site Parking</div>
+      </div>
+    </div>
+
+    <div class="rooms-stage">
+      <!-- Left: Room Photography + Progress Track -->
+      <div class="room-photo-col">
+        <div class="room-photo-frame" id="roomPhotoFrame">
+          <img id="roomImg" src="https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1200&auto=format&fit=crop" alt="Deluxe King Room at Hotel Tulsi">
+        </div>
+        <div class="room-progress-bar">
+          <div class="room-progress-fill" id="roomProgressFill"></div>
+        </div>
+        <div class="room-counter" id="roomCounter">01 / 03</div>
+      </div>
+
+      <!-- Right: Circular NEXT + Straddling Giant Title + Specs + Reserve -->
+      <div class="room-info-col">
+        <button type="button" class="next-circle-btn" id="nextRoomBtn" aria-label="View next room category">Next</button>
+
+        <div class="room-title-mask" id="roomTitleMask">
+          <h2 class="room-big-title" id="roomTitle">Deluxe<br>King Room</h2>
+        </div>
+
+        <div class="room-bottom-row">
+          <div class="room-price-wrap">
+            <div class="room-tariff" id="roomTariff">₹2,200 <span>/ night</span></div>
+            <button type="button" class="pill-btn pill-btn-light" id="reserveRoomBtn">Reserve</button>
+          </div>
+
+          <ul class="room-specs" id="roomSpecs">
+            <li>King-Size Bed</li>
+            <li>Split Air Conditioning</li>
+            <li>Complimentary Veg Breakfast</li>
+            <li>Tea &amp; Coffee Station</li>
+            <li>Floor 2 &bull; 6 Rooms</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3B: BOOKING FORM  (Flask -> POST /book)
+       ========================================================= -->
+  <section class="book-section" id="booking">
+    <div class="book-inner">
+      <div class="book-copy">
+        <div class="book-eyebrow">Reserve your stay</div>
+        <h2 class="book-title">A quiet room<br>on the highway.</h2>
+        <p class="book-lead">
+          Tell us your dates and we will hold a room for you. Our front desk confirms
+          every request personally &mdash; usually within a few minutes during reception hours.
+        </p>
+
+        <ul class="book-points">
+          <li><span>01</span> 18 air-conditioned rooms across three floors</li>
+          <li><span>02</span> Free on-site parking for every guest</li>
+          <li><span>03</span> Pure-veg restaurant open till 11 pm</li>
+        </ul>
+
+        <div class="book-contact">
+          <div class="book-contact-label">Prefer to call?</div>
+          <div class="book-contact-value">+91 98765 43210</div>
+          <div class="book-contact-note">Bus Stand Highway, Nagalpur Road, Mehsana</div>
+        </div>
+      </div>
+
+      <form class="book-form" id="bookingForm" method="post" action="{{ url_for('book') }}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="book-flash {{ 'success' if category == 'success' else 'error' }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if db_error %}
+          <div class="book-flash error">{{ db_error }}</div>
+        {% endif %}
+
+        <div class="book-field">
+          <label for="bookName">Full name</label>
+          <input id="bookName" name="name" type="text" required maxlength="100" placeholder="Aarav Patel" autocomplete="name">
+        </div>
+
+        <div class="book-field">
+          <label for="bookPhone">Mobile number</label>
+          <input id="bookPhone" name="phone" type="tel" required maxlength="10" pattern="[6-9][0-9]{9}"
+                 placeholder="98765 43210" autocomplete="tel">
+        </div>
+
+        <div class="book-field full">
+          <label for="bookEmail">Email (optional)</label>
+          <input id="bookEmail" name="email" type="email" maxlength="100" placeholder="you@example.com" autocomplete="email">
+        </div>
+
+        <div class="book-field">
+          <label for="bookCheckIn">Check-in</label>
+          <input id="bookCheckIn" name="check_in" type="date" required>
+        </div>
+
+        <div class="book-field">
+          <label for="bookCheckOut">Check-out</label>
+          <input id="bookCheckOut" name="check_out" type="date" required>
+        </div>
+
+        <div class="book-field">
+          <label for="bookRoomType">Room type</label>
+          <select id="bookRoomType" name="room_type" required>
+            <option value="" disabled selected>Choose a room</option>
+            {% for t in room_types %}
+              <option value="{{ t.room_type }}">
+                {{ t.room_type }} &mdash; &#8377;{{ t.price|int }} / night ({{ t.total }} rooms)
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="book-field">
+          <label for="bookGuests">Guests</label>
+          <select id="bookGuests" name="guests">
+            <option value="1">1 guest</option>
+            <option value="2" selected>2 guests</option>
+            <option value="3">3 guests</option>
+            <option value="4">4 guests</option>
+            <option value="5">5 guests</option>
+            <option value="6">6 guests</option>
+          </select>
+        </div>
+
+        <div class="book-field full">
+          <label for="bookMessage">Anything we should know? (optional)</label>
+          <textarea id="bookMessage" name="message" maxlength="255"
+                    placeholder="Late arrival, extra mattress, parking for a bus..."></textarea>
+        </div>
+
+        <button class="book-submit" type="submit">Request booking</button>
+        <div class="book-note">
+          No online payment needed. We hold the room after the front desk confirms your request.
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 4: PURE VEG DINING MENU & EDITORIAL FOOTER
+       ========================================================= -->
+  <section class="dining-footer-band" id="menu">
+    <div class="dining-inner">
+      <div class="dining-head">
+        <div>
+          <div style="font-size:0.76rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:8px;">
+            (Pure Veg Kitchen) &bull; <span class="guj" lang="gu" style="color:var(--olive-surface); font-weight:600;">શુદ્ધ શાકાહારી ભોજનાલય</span>
+          </div>
+          <h2>Tulsi Dining Menu</h2>
+        </div>
+        <div class="dining-tabs" role="tablist" aria-label="Menu categories">
+          <button type="button" class="d-tab active" data-menu="thali">Thalis &amp; Mains</button>
+          <button type="button" class="d-tab" data-menu="breakfast">Breakfast</button>
+          <button type="button" class="d-tab" data-menu="south">South Indian</button>
+        </div>
+      </div>
+
+      <div class="menu-grid active" id="menu-thali">
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Tulsi Special Gujarati Thali</span><span class="dish-guj" lang="gu">ગુજરાતી થાળી</span>
+            <span class="dish-desc">3 seasonal sabzi, dal, kadhi, farsan, roti, steamed rice, chaas &amp; sweet</span>
+          </div>
+          <span class="dish-cost">₹260</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Paneer Butter Masala</span><span class="dish-guj" lang="gu">પનીર બટર મસાલા</span>
+            <span class="dish-desc">Fresh malai paneer simmered in velvety tomato-cashew gravy</span>
+          </div>
+          <span class="dish-cost">₹240</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Kaju Curry</span><span class="dish-guj" lang="gu">કાજુ કરી</span>
+            <span class="dish-desc">Roasted whole cashews in mildly spiced signature house gravy</span>
+          </div>
+          <span class="dish-cost">₹280</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Dal Tadka &amp; Jeera Rice</span><span class="dish-guj" lang="gu">દાળ તડકા જીરા રાઈસ</span>
+            <span class="dish-desc">Yellow lentils tempered with desi ghee paired with aromatic cumin rice</span>
+          </div>
+          <span class="dish-cost">₹210</span>
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menu-breakfast">
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Khaman Dhokla &amp; Fafda</span><span class="dish-guj" lang="gu">ખમણ ઢોકળા અને ફાફડા</span>
+            <span class="dish-desc">Served warm with papaya sambharo and fresh coriander chutney</span>
+          </div>
+          <span class="dish-cost">₹110</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Tandoori Aloo Paratha</span><span class="dish-guj" lang="gu">આલુ પરાઠા</span>
+            <span class="dish-desc">Two stuffed parathas with fresh curd, white butter &amp; homemade pickle</span>
+          </div>
+          <span class="dish-cost">₹130</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Methi Thepla &amp; Masala Chai</span><span class="dish-guj" lang="gu">મેથી થેપલા અને ચા</span>
+            <span class="dish-desc">Soft Gujarati spiced theplas paired with hot cardamom tea</span>
+          </div>
+          <span class="dish-cost">₹95</span>
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menu-south">
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Ghee Roast Masala Dosa</span><span class="dish-guj" lang="gu">મસાલા ઢોસા</span>
+            <span class="dish-desc">Crisp golden dosa with spiced potato filling, sambar &amp; coconut chutney</span>
+          </div>
+          <span class="dish-cost">₹150</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Cheese Vegetable Uttapam</span><span class="dish-guj" lang="gu">ચીઝ ઉત્તપમ</span>
+            <span class="dish-desc">Soft fermented crepe topped with crisp vegetables &amp; melted cheese</span>
+          </div>
+          <span class="dish-cost">₹170</span>
+        </div>
+        <div class="dish-item">
+          <div>
+            <span class="dish-title">Char-Grilled Paneer Tikka</span><span class="dish-guj" lang="gu">પનીર ટીક્કા</span>
+            <span class="dish-desc">Tandoor-roasted marinated paneer cubes served with mint yoghurt dip</span>
+          </div>
+          <span class="dish-cost">₹230</span>
+        </div>
+      </div>
+
+      <footer class="site-footer">
+        <div><span class="guj" lang="gu" style="color:var(--olive-surface); font-size:0.95rem; margin-right:8px;">પધારો ફરીવાર</span> Hotel Tulsi &amp; Restaurant &bull; Nagalpur Road, Mehsana</div>
+        <div>Staff Access: <a href="{{ url_for('login') }}" class="smooth-route" data-label="Opening Staff Portal">Horizon HMS Admin Portal &rarr;</a></div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Interactive Stay Estimator Modal -->
+  <div class="modal-backdrop" id="estModal" role="dialog" aria-modal="true" aria-labelledby="estRoomTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <div style="font-size:0.74rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--ink-muted); margin-bottom:4px;">Instant Tariff Estimate</div>
+          <h3 id="estRoomTitle">Deluxe King Room</h3>
+        </div>
+        <button type="button" class="close-btn" id="closeEstBtn" aria-label="Close estimator">&times;</button>
+      </div>
+
+      <div class="calc-grid">
+        <div class="calc-field">
+          <label for="estNights">Nights</label>
+          <input type="number" id="estNights" min="1" max="30" value="2">
+        </div>
+        <div class="calc-field">
+          <label for="estRooms">Rooms</label>
+          <input type="number" id="estRooms" min="1" max="6" value="1">
+        </div>
+      </div>
+
+      <div class="est-summary">
+        <div class="est-row"><span>Room Tariff</span><span id="outBase">₹4,400</span></div>
+        <div class="est-row"><span>GST (12%)</span><span id="outGst">₹528</span></div>
+        <div class="est-total"><span>Estimated Total</span><strong id="outTotal">₹4,928</strong></div>
+      </div>
+
+      <a href="#booking" class="pill-btn pill-btn-dark" id="estBookBtn" style="width:100%; background:var(--olive-surface); color:#FFFFFF; border-color:var(--olive-surface);">
+        Book this stay
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const prefersReducedMotion = false;
+
+    // 1. Preloader & Smooth Route Curtain
+    const pageCurtain = document.getElementById('pageCurtain');
+    const curtainSub = document.getElementById('curtainSub');
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        pageCurtain.classList.add('is-open');
+        document.body.classList.add('is-ready');
+      }, 650);
+    });
+
+    document.querySelectorAll('.smooth-route').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        const url = link.getAttribute('href');
+        if (!url || url.startsWith('#')) return;
+        e.preventDefault();
+        curtainSub.textContent = link.dataset.label || 'Hotel Tulsi • Mehsana';
+        pageCurtain.classList.remove('is-open');
+        pageCurtain.classList.add('is-closing');
+        setTimeout(() => { window.location.href = url; }, 560);
+      });
+    });
+
+    // 2. Full-Screen Editorial Menu Overlay
+    const menuOverlay = document.getElementById('menuOverlay');
+    document.getElementById('openMenuBtn').addEventListener('click', () => {
+      menuOverlay.classList.add('open');
+      menuOverlay.setAttribute('aria-hidden', 'false');
+    });
+    function closeMenu() {
+      menuOverlay.classList.remove('open');
+      menuOverlay.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('closeMenuBtn').addEventListener('click', closeMenu);
+    document.querySelectorAll('.menu-link').forEach((a) => a.addEventListener('click', closeMenu));
+
+    // 3. Light Stone Horizontal Spaces Carousel (Exact Video 00:02 - 00:04 Mechanic)
+    const SPACES = [
+      {
+        titleHTML: 'Hotel<br>Guest Area',
+        shortLabel: 'Guest Area',
+        guj: 'શાંત અને આરામદાયક મહેમાનગતિ',
+        desc: 'A calm, well-lit welcome lounge and front desk on Bus Stand Highway designed for smooth family check-ins and relaxed stops.',
+        img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1100&auto=format&fit=crop',
+        href: '#rooms',
+        cta: 'View Rooms'
+      },
+      {
+        titleHTML: 'Tulsi<br>Pure Veg',
+        shortLabel: 'Pure Veg Dining',
+        guj: 'તુલસી શુદ્ધ શાકાહારી ભોજનાલય',
+        desc: 'Freshly prepared Gujarati Thalis, wholesome breakfasts, and North & South Indian dishes served daily in our cosy family restaurant.',
+        img: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=1100&auto=format&fit=crop',
+        href: '#menu',
+        cta: 'Explore Menu'
+      },
+      {
+        titleHTML: 'Family<br>Gatherings',
+        shortLabel: 'Catering & Stay',
+        guj: 'શુભ પ્રસંગો અને કેટરિંગ સેવા',
+        desc: 'Hosting a family celebration or corporate lunch in Mehsana? Enjoy custom pure-veg catering with dedicated free on-site parking.',
+        img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1100&auto=format&fit=crop',
+        href: '#menu',
+        cta: 'Learn More'
+      }
+    ];
+
+    let spaceIdx = 0;
+    const spaceFrame = document.getElementById('spaceFrame');
+    const spaceTitleOuter = document.getElementById('spaceTitleOuter');
+    const spaceTitleInner = document.getElementById('spaceTitleInner');
+    const spaceMainImg = document.getElementById('spaceMainImg');
+    const spaceGujTag = document.getElementById('spaceGujTag');
+    const spaceDesc = document.getElementById('spaceDesc');
+    const spaceActionBtn = document.getElementById('spaceActionBtn');
+    const prevSpaceImg = document.getElementById('prevSpaceImg');
+    const nextSpaceImg = document.getElementById('nextSpaceImg');
+    const prevSpaceLabel = document.getElementById('prevSpaceLabel');
+    const nextSpaceLabel = document.getElementById('nextSpaceLabel');
+    const spaceDots = document.querySelectorAll('.s-dot');
+
+    function renderSpace(nextIndex) {
+      spaceIdx = (nextIndex + SPACES.length) % SPACES.length;
+      const prevIdx = (spaceIdx - 1 + SPACES.length) % SPACES.length;
+      const nextIdx = (spaceIdx + 1) % SPACES.length;
+      const cur = SPACES[spaceIdx];
+
+      spaceFrame.classList.add('is-switching');
+      setTimeout(() => {
+        spaceTitleOuter.innerHTML = cur.titleHTML;
+        spaceTitleInner.innerHTML = cur.titleHTML;
+        spaceMainImg.src = cur.img;
+        spaceGujTag.textContent = cur.guj;
+        spaceDesc.textContent = cur.desc;
+        spaceActionBtn.href = cur.href;
+        spaceActionBtn.textContent = cur.cta;
+
+        prevSpaceImg.src = SPACES[prevIdx].img;
+        prevSpaceLabel.innerHTML = '&larr; ' + SPACES[prevIdx].shortLabel;
+        nextSpaceImg.src = SPACES[nextIdx].img;
+        nextSpaceLabel.innerHTML = SPACES[nextIdx].shortLabel + ' &rarr;';
+
+        spaceDots.forEach((d, i) => d.classList.toggle('active', i === spaceIdx));
+        spaceFrame.classList.remove('is-switching');
+      }, 240);
+    }
+
+    document.getElementById('prevSpaceBtn').addEventListener('click', () => renderSpace(spaceIdx - 1));
+    document.getElementById('nextSpaceBtn').addEventListener('click', () => renderSpace(spaceIdx + 1));
+    spaceDots.forEach((d) => d.addEventListener('click', () => renderSpace(parseInt(d.dataset.space, 10))));
+    renderSpace(0);
+
+    // 4. Deep Olive Rooms Showcase with Circular NEXT Button (Exact Video 00:05 - 00:07.5 Mechanic)
+    const ROOMS = [
+      {
+        name: 'Deluxe King Room',
+        titleHTML: 'Deluxe<br>King Room',
+        rate: 2200,
+        img: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=1200&auto=format&fit=crop',
+        specs: ['King-Size Bed', 'Split Air Conditioning', 'Complimentary Veg Breakfast', 'Tea & Coffee Station', 'Floor 2 • 6 Rooms']
+      },
+      {
+        name: 'Standard AC Room',
+        titleHTML: 'Standard<br>AC Room',
+        rate: 1500,
+        img: 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=1200&auto=format&fit=crop',
+        specs: ['Queen Bed', 'Silent Split AC', 'High-Speed Wi-Fi', 'Prompt In-Room Dining', 'Floor 1 • 8 Rooms']
+      },
+      {
+        name: 'Tulsi Family Suite',
+        titleHTML: 'Tulsi Family<br>Suite',
+        rate: 3400,
+        img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1200&auto=format&fit=crop',
+        specs: ['Up to 4 Guests', 'Separate Lounge Area', 'Priority Pure-Veg Dining', 'Free On-Site Parking', 'Floor 3 • 4 Suites']
+      }
+    ];
+
+    let roomIdx = 0;
+    const roomPhotoFrame = document.getElementById('roomPhotoFrame');
+    const roomImg = document.getElementById('roomImg');
+    const roomTitleMask = document.getElementById('roomTitleMask');
+    const roomTitle = document.getElementById('roomTitle');
+    const roomTariff = document.getElementById('roomTariff');
+    const roomSpecs = document.getElementById('roomSpecs');
+    const roomCounter = document.getElementById('roomCounter');
+    const roomProgressFill = document.getElementById('roomProgressFill');
+
+    function renderRoom(nextIdx) {
+      roomIdx = (nextIdx + ROOMS.length) % ROOMS.length;
+      const r = ROOMS[roomIdx];
+
+      roomPhotoFrame.classList.add('is-switching');
+      roomTitleMask.classList.add('is-switching');
+
+      setTimeout(() => {
+        roomImg.src = r.img;
+        roomImg.alt = r.name + ' at Hotel Tulsi Mehsana';
+        roomTitle.innerHTML = r.titleHTML;
+        roomTariff.innerHTML = `₹${r.rate.toLocaleString('en-IN')} <span>/ night</span>`;
+        roomSpecs.innerHTML = r.specs.map((s) => `<li>${s}</li>`).join('');
+        roomCounter.textContent = `0${roomIdx + 1} / 0${ROOMS.length}`;
+        roomProgressFill.style.width = `${((roomIdx + 1) / ROOMS.length) * 100}%`;
+
+        roomPhotoFrame.classList.remove('is-switching');
+        roomTitleMask.classList.remove('is-switching');
+      }, 260);
+    }
+
+    document.getElementById('nextRoomBtn').addEventListener('click', () => renderRoom(roomIdx + 1));
+
+    // 5. Pure Veg Menu Tabs
+    const dTabs = document.querySelectorAll('.d-tab');
+    const menuGrids = document.querySelectorAll('.menu-grid');
+    dTabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        dTabs.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const target = 'menu-' + btn.dataset.menu;
+        menuGrids.forEach((g) => g.classList.toggle('active', g.id === target));
+      });
+    });
+
+    // 6. Live Stay Estimator Modal (Connected to Hero Bar + Room Reserve Button)
+    const estModal = document.getElementById('estModal');
+    const estRoomTitle = document.getElementById('estRoomTitle');
+    const estNights = document.getElementById('estNights');
+    const estRooms = document.getElementById('estRooms');
+    const outBase = document.getElementById('outBase');
+    const outGst = document.getElementById('outGst');
+    const outTotal = document.getElementById('outTotal');
+    let activeRate = 2200;
+
+    function recalc() {
+      const n = Math.max(1, parseInt(estNights.value, 10) || 1);
+      const rm = Math.max(1, parseInt(estRooms.value, 10) || 1);
+      const base = activeRate * n * rm;
+      const gst = Math.round(base * 0.12);
+      outBase.textContent = '₹' + base.toLocaleString('en-IN');
+      outGst.textContent = '₹' + gst.toLocaleString('en-IN');
+      outTotal.textContent = '₹' + (base + gst).toLocaleString('en-IN');
+    }
+
+    function openEstimator(name, rate, nights = 2, rooms = 1) {
+      estRoomTitle.textContent = name;
+      activeRate = rate;
+      estNights.value = nights;
+      estRooms.value = rooms;
+      recalc();
+      estModal.classList.add('open');
+    }
+
+    document.getElementById('heroEstimateBtn').addEventListener('click', () => {
+      const [name, rateStr] = document.getElementById('quickRoom').value.split('|');
+      openEstimator(name, parseInt(rateStr, 10), document.getElementById('quickNights').value, document.getElementById('quickGuests').value);
+    });
+
+    document.getElementById('reserveRoomBtn').addEventListener('click', () => {
+      const r = ROOMS[roomIdx];
+      openEstimator(r.name, r.rate, 2, 1);
+    });
+
+    estNights.addEventListener('input', recalc);
+    estRooms.addEventListener('input', recalc);
+    document.getElementById('closeEstBtn').addEventListener('click', () => estModal.classList.remove('open'));
+    estModal.addEventListener('click', (e) => { if (e.target === estModal) estModal.classList.remove('open'); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { estModal.classList.remove('open'); closeMenu(); }
+    });
+
+    // 7. Subtle Editorial Trailing Cursor
+    if (window.matchMedia('(pointer: fine)').matches) {
+      const dot = document.getElementById('cursorDot');
+      let mx = -100, my = -100, rx = -100, ry = -100;
+      document.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; dot.style.opacity = '1'; });
+      document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
+      function tick() {
+        rx += (mx - rx) * 0.16;
+        ry += (my - ry) * 0.16;
+        dot.style.left = rx + 'px';
+        dot.style.top = ry + 'px';
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      document.querySelectorAll('a, button, select').forEach((el) => {
+        el.addEventListener('mouseenter', () => dot.classList.add('is-hover'));
+        el.addEventListener('mouseleave', () => dot.classList.remove('is-hover'));
+      });
+    }
+    // 8. Booking form helpers
+    (function () {
+      const form = document.getElementById('bookingForm');
+      if (!form) return;
+
+      const checkIn = document.getElementById('bookCheckIn');
+      const checkOut = document.getElementById('bookCheckOut');
+      const todayStr = '{{ today_iso }}';
+      const roomSelect = document.getElementById('bookRoomType');
+
+      if (checkIn) checkIn.min = todayStr;
+      if (checkOut) checkOut.min = todayStr;
+
+      if (checkIn && checkOut) {
+        checkIn.addEventListener('change', () => {
+          checkOut.min = checkIn.value || todayStr;
+          if (checkOut.value && checkOut.value <= checkIn.value) {
+            checkOut.value = '';
+          }
+        });
+      }
+
+      const estBtn = document.getElementById('estBookBtn');
+      if (estBtn && roomSelect) {
+        estBtn.addEventListener('click', () => {
+          const title = document.getElementById('estRoomTitle');
+          const name = title ? title.textContent.trim() : '';
+          const map = {
+            'Standard AC Room': 'Standard AC',
+            'Deluxe King Room': 'Deluxe King',
+            'Tulsi Family Suite': 'Family Suite'
+          };
+          const target = map[name];
+          if (target) {
+            for (const option of roomSelect.options) {
+              if (option.value === target) { roomSelect.value = target; break; }
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

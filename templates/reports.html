@@ -1,0 +1,129 @@
+{% extends "admin_base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block subheading %}Revenue, occupancy and payment summary for the selected period.{% endblock %}
+
+{% block content %}
+<section class="card" style="margin-bottom:20px">
+  <div class="card-body">
+    <form class="filters" method="get" action="{{ url_for('reports') }}" style="margin:0">
+      <div class="field" style="width:170px">
+        <label for="start">From</label>
+        <input id="start" name="start" type="date" value="{{ start.isoformat() }}">
+      </div>
+      <div class="field" style="width:170px">
+        <label for="end">To</label>
+        <input id="end" name="end" type="date" value="{{ end.isoformat() }}">
+      </div>
+      <div class="field" style="width:120px;align-self:flex-end">
+        <label>&nbsp;</label>
+        <button class="btn" type="submit">Apply</button>
+      </div>
+      <div class="field" style="width:150px;align-self:flex-end">
+        <label>&nbsp;</label>
+        <a class="btn btn-ghost" href="{{ url_for('reports', start=start.isoformat(), end=end.isoformat(), export='csv') }}">Export CSV</a>
+      </div>
+    </form>
+  </div>
+</section>
+
+<div class="grid-4">
+  <div class="stat is-gold">
+    <div class="stat-label">Revenue collected</div>
+    <div class="stat-value">&#8377;{{ revenue.total|money }}</div>
+    <div class="stat-hint">{{ revenue.payments }} payment(s) in this period</div>
+  </div>
+  <div class="stat is-green">
+    <div class="stat-label">Stays completed</div>
+    <div class="stat-value">{{ summary.bookings }}</div>
+    <div class="stat-hint">Billed &#8377;{{ summary.billed|money }} (incl. GST)</div>
+  </div>
+  <div class="stat is-blue">
+    <div class="stat-label">Occupancy now</div>
+    <div class="stat-value">{{ occupancy }}%</div>
+    <div class="stat-hint">Based on live room status</div>
+  </div>
+  <div class="stat is-red">
+    <div class="stat-label">Enquiries in pipeline</div>
+    <div class="stat-value">{{ status_counts.get('Enquiry', 0) }}</div>
+    <div class="stat-hint">{{ status_counts.get('Confirmed', 0) }} confirmed, {{ status_counts.get('Checked-in', 0) }} in-house</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><div><h2>Payment methods</h2><p>How guests paid during this period.</p></div></div>
+    {% if by_method %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Method</th><th>Payments</th><th class="t-right">Amount</th></tr></thead>
+          <tbody>
+            {% for row in by_method %}
+              <tr>
+                <td class="t-strong">{{ row.method }}</td>
+                <td class="t-mono">{{ row.payments }}</td>
+                <td class="t-right t-mono">&#8377;{{ row.amount|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><strong>No payments</strong>No payments were recorded in this period.</div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Room type performance</h2><p>Completed stays by room category.</p></div></div>
+    {% if by_type %}
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Room type</th><th>Stays</th><th class="t-right">Revenue</th></tr></thead>
+          <tbody>
+            {% for row in by_type %}
+              <tr>
+                <td class="t-strong">{{ row.room_type }}</td>
+                <td class="t-mono">{{ row.bookings }}</td>
+                <td class="t-right t-mono">&#8377;{{ row.revenue|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty"><strong>No completed stays</strong>Room-wise revenue will appear once guests check out.</div>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card" style="margin-top:18px">
+  <div class="card-head">
+    <div><h2>Payment register</h2><p>{{ start|nice_date }} to {{ end|nice_date }}</p></div>
+    <span class="badge badge-confirmed">{{ payments|length }} entries</span>
+  </div>
+  {% if payments %}
+    <div class="table-wrap">
+      <table class="data">
+        <thead>
+          <tr><th>#</th><th>Date</th><th>Booking</th><th>Guest</th><th>Room</th><th>Method</th><th class="t-right">Amount</th></tr>
+        </thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="t-mono">{{ p.id }}</td>
+              <td>{{ p.paid_at.strftime('%d %b %Y, %H:%M') }}</td>
+              <td class="t-mono">#{{ p.booking_id }}</td>
+              <td class="t-strong">{{ p.guest_name }}</td>
+              <td>{{ p.room_no }}</td>
+              <td>{{ p.method }}</td>
+              <td class="t-right t-mono">&#8377;{{ p.amount|money }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty"><strong>No payments in this range</strong>Try a wider date range.</div>
+  {% endif %}
+</section>
+{% endblock %}
