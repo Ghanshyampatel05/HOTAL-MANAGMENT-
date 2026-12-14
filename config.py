@@ -6,11 +6,12 @@ You can also set the same values as environment variables (useful on a school PC
 """
 import os
 
-# ---------------- MySQL settings ----------------
-DB_HOST = "localhost"
-DB_USER = "root"
-DB_PASSWORD = "1234"        # <-- your MySQL root password
-DB_NAME = "tulsi_hotel"     # created by init_db.py
+
+DB_HOST = os.environ.get("DB_HOST", "mysql-06-ghanshyamspatel1411-ec24.c.aivencloud.com")
+DB_PORT = int(os.environ.get("DB_PORT", 28634))
+DB_USER = os.environ.get("DB_USER", "avnadmin")
+DB_PASSWORD = os.environ.get("DB_PASSWORD", "AVNS_ptxsSdgrf359UCVW6tm")
+DB_NAME = os.environ.get("DB_NAME", "defaultdb")
 
 # ---------------- Flask settings ----------------
 SECRET_KEY = os.environ.get(
